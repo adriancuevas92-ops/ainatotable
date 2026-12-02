@@ -1,0 +1,42 @@
+crop,category,county_value,county_note,terminal_value,terminal_note,terminal_is_secondary,retail_value,retail_note
+Peppers,Vegetables,"$37,439/acre","6-yr range $14,397-37,439; traded openly","$22-52/pkg","USDA AMS, Nov 2026; CA origin",no,"$0.99-1.99 ea","SW region, Nov 2026"
+Eggplant,Vegetables,"$18,878/acre","6-yr range $10,653-25,442; traded openly","$12-18/pkg","USDA AMS, Nov 2026",no,"$1.49 ea","SW region, Nov 2026"
+Tomatoes,Vegetables,"$16,533/acre","1-yr only, 2024; traded openly","$27-70/pkg","USDA AMS, Nov 2026; CA origin",no,"$1.99-4.99/lb","SW region, Nov 2026"
+Plums,Fruits & Nuts,"$15,520/acre","6-yr range $10,389-16,264; traded openly","$2,050/ton","USDA NASS annual, 2025",yes,,
+Apricots,Fruits & Nuts,"$13,047/acre","6-yr range $6,412-17,750; traded openly","CA $1,380/ton","USDA NASS annual, 2025; below US $1,420",yes,,
+Citrus,Fruits & Nuts,"$10,017/acre","Lemons, 5-yr range $7,674-20,305","$14-56/pkg","USDA AMS, Nov 2026; calamansi excepted",no,"$0.69-0.99 ea","Lemons, SW region"
+Squash,Vegetables,"$9,380/acre","6-yr range $5,201-11,461; traded openly","$12-35/pkg","USDA AMS, Nov 2026; CA origin",no,"$0.89-1.29/lb","SW region, Nov 2026"
+Pomegranate,Fruits & Nuts,"$6,080/acre","6-yr range $4,897-10,753; traded openly","$45-60/pkg","USDA AMS, Nov 2026; CA origin",no,"$1.50-3.99 ea","SW region, Nov 2026"
+Corn / maize,Grains,"$6,537/acre","6-yr range $4,072-8,604; traded openly","$50-65/pkg","USDA AMS, Nov 2026; fresh form only",no,"$0.50 ea","SW region, Nov 2026"
+Sweet potato,Legumes & Roots,,,"$25-70/pkg","USDA AMS, Nov 2026; CA origin",no,"$1.59-2.49/lb","USDA FVWRETAIL, 191 ads, 76% marked local"
+Carrot,Vegetables,,"Few suppliers","$10-28/pkg","USDA AMS, Nov 2026; CA origin",no,"$1.29-2.50/2-lb pack","SW region, Nov 2026"
+Tomatillo,Vegetables,,"Few suppliers","$24-54/pkg","USDA AMS, Nov 2026; wide range",no,"$0.69-0.99/lb","SW region, Nov 2026"
+Culinary herbs,Herbs & Specialty,,"Few suppliers (basil, dill, mint, parsley)","$3.50-15/pkg","USDA AMS, Nov 2026; fenugreek unpriced",no,"cilantro $0.33-0.89/bunch","SW region; only cilantro has a retail figure"
+Garlic,Vegetables,,"Few suppliers","$48-97/pkg","USDA AMS, Nov 2026; CA origin",no,,
+Okra,Vegetables,,"Few suppliers","$24-28/pkg","USDA AMS, Nov 2026; SJV origin",no,,
+Kale / collard greens,Vegetables,,"Few suppliers, both kale and collards","$54.40/cwt","USDA NASS annual, 2025",yes,,
+Peanuts,Legumes & Roots,,"Few suppliers","$0.247/lb","USDA NASS annual, 2025; CA not tracked",yes,,
+Mulberries,Fruits & Nuts,,"Few suppliers",,,no,,
+Mustard,Herbs & Specialty,,"Few suppliers, separate from the Oriental Vegetables category",,"grower's own price",no,,
+Rice (CA medium/short-grain),Grains,,"Not in this county's chart","$20.00/cwt","WASDE, Jun 2026; +34% vs national",no,,
+Daikon radish,Vegetables,,"Part of county's Oriental Vegetables category, 1.56x-3.12x premium","$38.00/pkg","USDA AMS, Nov 2026; CA origin",no,,
+Napa cabbage,Vegetables,,"Part of county's Oriental Vegetables category","$25-29/pkg","USDA AMS, Nov 2026; CA origin",no,,
+Lemongrass,Herbs & Specialty,,"Part of county's Oriental Vegetables category","$40.00/pkg","USDA AMS, Nov 2026; CA origin",no,,
+Bitter melon,Vegetables,,"Part of county's Oriental Vegetables category",,"grower's own price",no,,
+Taro,Vegetables,,"Part of county's Oriental Vegetables category; CA Delta grown",,"grower's own price",no,,
+Walnuts,Fruits & Nuts,,"Not in this county's chart","$1,610/ton","USDA NASS annual, 2025; CA = US figure",yes,,
+Wheat,Grains,,"Not in this county's chart","$5.12-5.70/bu","USDA NASS annual, 2026; bulk commodity",yes,,
+Soybeans,Legumes & Roots,,"Not in this county's chart","$10.20-12.00/bu","WASDE annual, 2026; tofu/edamame unpriced",yes,,
+Chickpeas,Legumes & Roots,,"Not in this county's chart","CA $47.80/cwt in 2023 only","USDA NASS annual",yes,,
+Sorghum,Grains,,"Not in this county's chart","$3.70/bu","Secondary source",yes,,
+Sesame,Herbs & Specialty,,"Not in this county's chart","$0.33-0.54/lb","FSA, year unclear",yes,,
+Agave,Herbs & Specialty,,"Not in this county's chart",,"Real CA acreage; demand -4.1%, unfavorable",no,,
+Saffron,Herbs & Specialty,,"Not in this county's chart",,"Private estimates disagree 13x",no,,
+Grapes,Fruits & Nuts,,"'Grape' matched only Grapefruit, a different crop -- excluded","$26-55/pkg","USDA AMS, Nov 2026; SJV origin",no,,
+Barberry,Fruits & Nuts,,"Not in this county's chart",,,no,,
+Buckwheat,Grains,,"Not in this county's chart",,,no,,
+Black-eyed peas,Legumes & Roots,,"Not in this county's chart",,,no,,
+Mung beans,Legumes & Roots,,"Not in this county's chart",,,no,,
+Pinto / dry beans,Legumes & Roots,,"Not in this county's chart",,"Insurance price only, not a market price",no,,
+Adzuki beans,Legumes & Roots,,"Not in this county's chart",,,no,,
+Roses,Herbs & Specialty,,"'Rose' matched only Rosemary, a different plant -- excluded",,,no,,

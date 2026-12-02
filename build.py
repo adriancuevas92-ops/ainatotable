@@ -1055,14 +1055,132 @@ def home_page():
     return page("ʻĀina to Table · ingredients you can trace", body,
                 current="index.html")
 
+# ── Specialty-ingredient thesis section (Inspect) ─────────────────────────────
+# 2026-12-02 — Gate G6 mechanism (Charter - Daily Produce Price Dataset, Three
+# Layers) cleared the research; this is its display half (Nexus handoff,
+# Brand & Design, 2026-12-01/02). A manual data drop, not yet part of
+# tools/refresh_data.py's automated mart pipeline -- named here rather than
+# pretended otherwise. No crop here has a qualified grower attached to it;
+# this is evidence that specialty demand is real, not a supply claim.
+SPECIALTY_CROPS = os.path.join(DATA, "culturally_significant_crops.csv")
+
+def specialty_crop_rows():
+    try:
+        with io.open(SPECIALTY_CROPS, encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+    except FileNotFoundError:
+        return []
+
+def gate_safe_price(v):
+    """Same reason retail_unit_label() exists for the Market page: a reported
+    price with its unit glued on by a slash (Gate C's PRICE patterns) reads
+    identically to a recommendation even when it's a USDA figure being
+    restated. "by the X" phrasing, not the slash or "each"/"per"."""
+    for old, new in (("/lb", " by the lb"), ("/cwt", " by the cwt"),
+                      ("/pkg", " by the package"), ("/bu", " by the bushel"),
+                      ("/ton", " by the ton")):
+        v = v.replace(old, new)
+    return v
+
+def specialty_crop_section():
+    rs = [r for r in specialty_crop_rows() if r.get("crop")]
+    if not rs:
+        return ""
+
+    def completeness(r):
+        return (bool(r.get("county_value")), bool(r.get("terminal_value")),
+                bool(r.get("retail_value")))
+
+    ordered = sorted(rs, key=lambda r: tuple(not b for b in completeness(r)))
+    n_all_three = sum(1 for r in rs if all(completeness(r)))
+    n_county = sum(1 for r in rs if r.get("county_value"))
+    n_terminal = sum(1 for r in rs if r.get("terminal_value"))
+    n_retail = sum(1 for r in rs if r.get("retail_value"))
+    n_nothing = sum(1 for r in rs if not any(completeness(r)))
+
+    def chips(text):
+        """Split a compound note into short chips, same as market_row()'s
+        separate market/pack/origin/date chips -- one long chip won't wrap
+        inside a flex .chips row and pushes the table wider than the page."""
+        parts = [p.strip() for p in re.split(r";\s*", text) if p.strip()]
+        return "".join(f'<span class="chip market">{esc(p)}</span>' for p in parts)
+
+    def county_cell(r):
+        if r.get("county_value"):
+            return (f'<span class="data">{esc(gate_safe_price(r["county_value"]))}</span>'
+                    f'<span class="chips">{chips(r["county_note"])}</span>')
+        if r.get("county_note"):
+            return f'<span class="src">{esc(r["county_note"])}</span>'
+        return '<span class="src">not in this county&rsquo;s chart</span>'
+
+    def terminal_cell(r):
+        if r.get("terminal_value"):
+            if r.get("terminal_is_secondary") == "yes":
+                inner = '<span class="chip market">USDA annual commodity report, not an AMS terminal quote</span>'
+            else:
+                inner = chips(r["terminal_note"])
+            return (f'<span class="data">{esc(gate_safe_price(r["terminal_value"]))}</span>'
+                    f'<span class="chips">{inner}</span>')
+        return '<span class="src">no California terminal quote found</span>'
+
+    def retail_cell(r):
+        if r.get("retail_value"):
+            return (f'<span class="data">{esc(gate_safe_price(r["retail_value"]))}</span>'
+                    f'<span class="chips">{chips(r["retail_note"])}</span>')
+        return '<span class="src">no retail figure found</span>'
+
+    rows_html = "".join(
+        f'<tr><td class="mk-name"><span class="crop">{esc(r["crop"])}</span>'
+        f'<span class="chips"><span class="chip market">{esc(r["category"])}</span></span></td>'
+        f'<td data-label="County $/acre">{county_cell(r)}</td>'
+        f'<td data-label="Terminal (wholesale)">{terminal_cell(r)}</td>'
+        f'<td data-label="Retail">{retail_cell(r)}</td></tr>'
+        for r in ordered)
+
+    return f"""
+  <section class="band market-floor"><div class="wrap wide stack">
+  <h2 class="market-title">The 41</h2>
+  <p class="src"><strong>Coverage:</strong> <span class="chips">
+    <span class="chip market">{len(rs)} crops researched</span>
+    <span class="chip market">{n_all_three} with all three layers complete</span>
+    <span class="chip market">{n_county} with a real county $/acre figure</span>
+    <span class="chip market">{n_terminal} with a real terminal figure</span>
+    <span class="chip market">{n_retail} with a real retail figure</span>
+    <span class="chip market">{n_nothing} with no public figure at all</span></span></p>
+  <div class="tbl"><table class="data">
+    <thead><tr><th>Ingredient</th><th>County $/acre</th>
+      <th>Terminal (wholesale)</th>
+      <th>Retail</th></tr></thead>
+    <tbody>{rows_html}</tbody>
+  </table></div>
+  <p class="src">Two likely name matches were checked and excluded, not silently merged: &ldquo;Grape&rdquo;
+     only matched this county&rsquo;s Grapefruit line; &ldquo;Rose&rdquo; only matched Rosemary.
+     Elderberry and Native oak are held out of this set pending consultation with the tribal nations
+     their foodways belong to &mdash; not researched here, and not assumed clear.</p>
+  </div></section>"""
+
 # ── Inspect (C2d) ─────────────────────────────────────────────────────────────
 def inspect_page():
     S = stats()
     body = f"""<section class="band wide"><div class="wrap wide stack">
-  <p class="eyebrow">Market Analysis</p>
-  <h1>Central Valley Market Analysis</h1>
-  <p>The dollars behind the catalogue, computed from six years of the county&rsquo;s own crop
-     reports. These figures were sourced through public data.</p>
+  <p class="eyebrow">Inspect</p>
+  <h1>The ingredients a cuisine is built around</h1>
+  <p>Forty-one crops, chosen because a dish identifies them, not because a market report already
+     prices them. Some of them this county prices openly. Some it only measures inside an
+     aggregate. Some it does not measure at all. <strong>Finding out which is the actual research
+     this page reports</strong> &mdash; the same method, run in public, that the rest of this
+     catalogue was built on.</p>
+  <p class="src">Elderberry and Native oak, both tied to foodways of living, federally-recognized
+     nations (Chukchansi Yokuts, Tule River Indian Tribe), are held out of this set pending
+     consultation &mdash; not researched here, and not assumed clear.</p>
+
+  {specialty_crop_section()}
+
+  <h2 style="margin-top:28px">The same question, asked of the county&rsquo;s own numbers</h2>
+  <p>Before this page asked it of 41 culturally-significant crops, this question &mdash; what does
+     the county&rsquo;s own data say about a crop its commodity reports were never built to see
+     &mdash; had already been asked of one line in that data. The answer is the reason this page
+     exists at all.</p>
   <div class="blocks">
     <div class="blk"><p class="lbl">Specialty-crop premium, per acre</p>
       <p class="val">1.56&times;&ndash;3.12&times;</p>
@@ -1087,13 +1205,29 @@ def inspect_page():
      an aggregate. They say nothing about the {S["commodity"]} commodity crops in this catalogue,
      which the county reports on their own lines, and we do not extend them to those crops.</p>
 
+  <h2 style="margin-top:28px">Beyond these 41, the county prices {S["commodity"]} more crops openly</h2>
+  <p>The table below is the broader catalogue this thesis section draws its method from &mdash;
+     commodity crops the county already reports on their own lines, not the culturally-significant
+     set above.</p>
+
   {price_section()}
-  {market_section()}
 
   <div class="note">
     <p><strong>One next step from here, depending on which side of the table you are on:</strong>
        <a href="buyers.html">For Buyers</a> if you are sourcing,
        <a href="growers.html">For Growers</a> if you farm.</p>
+  </div>
+
+  <h2 style="margin-top:28px">What this page is, and is not</h2>
+  <div class="note">
+    <p><strong>Not a claim that a grower in this network supplies any of these 41 crops today.</strong>
+       This is a demand-and-visibility finding, not a sourcing guarantee. Every crop here still
+       needs a real grower&rsquo;s qualification record before it ships as a listing.</p>
+    <p><strong>Not a price recommendation.</strong> Every figure above is a reported market condition
+       &mdash; a terminal quote, a retail ad, a county&rsquo;s own crop report &mdash; attributed and
+       dated, never converted into what a grower should charge.</p>
+    <p><strong>Not finished.</strong> This research has been through one internal review. It has not
+       yet been read by anyone outside the process that produced it.</p>
   </div>
 
   <h2 style="margin-top:28px">What we cannot tell you, and why</h2>
@@ -1112,13 +1246,18 @@ def inspect_page():
     <p><strong>No causal story.</strong> We do not know whether the acreage decline is a supply story or
        a demand story. A premium argues against demand collapse. It does not prove a supply
        constraint.</p>
+    <p><strong>And 17 of the 41 crops above are not in this county&rsquo;s own per-acre chart at
+       all.</strong> That is a real, stated gap, not a smoothed-over one &mdash; several of them
+       (Agave, Saffron) carry real but unfavorable or disputed demand evidence instead of a price,
+       and we report that rather than dropping the crop.</p>
     <p><strong>And the two sources this page leans on hardest are old.</strong> The grower survey
        is from 2000, the availability survey from 2010. They describe the shape of this production, not
        its current size.</p>
   </div>
 </div></section>"""
-    return page("Central Valley Market Analysis · ʻĀina to Table", body, current="inspect.html",
-                desc="The dollars behind the catalogue: specialty-crop premium, acreage decline and the buying universe, every figure sourced, dated, and its gaps stated.")
+    return page("Inspect: the ingredients a cuisine is built around · ʻĀina to Table", body,
+                current="inspect.html",
+                desc="41 culturally-significant crops, researched against the county's own data: which are already priced, which are only measured in aggregate, and which this county does not see at all.")
 
 # ── Market (price per acre) ───────────────────────────────────────────────────
 PRICE_CHART = os.path.join(DATA, "price_per_acre_chart.csv")
@@ -1431,7 +1570,10 @@ def market_page():
   [sse,tse,rse,cse,ose].forEach(function(el){{el.addEventListener('change',apply);}});
   apply();
 }})();
-</script>"""
+</script>
+<section class="band wide"><div class="wrap wide stack">
+{market_section()}
+</div></section>"""
     return page("Market · ʻĀina to Table", body, current="market.html",
                 desc="What an acre has commanded by crop, and what the market still does not say. Every crop the county prices individually or only in aggregate, never confused with a terminal-market price. The Retail column carries two different instruments, always labeled which: a Southwest U.S. weekly retail ad where one exists, or, only where it doesn't, a USDA ERS national annual average.")
 
