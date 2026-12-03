@@ -580,7 +580,10 @@ def window_label(r):
         # up front ("No Fresno data — CA: ...") rather than hiding real,
         # clearly-scoped information behind a bare "No data" that a reader
         # would have to open the caveat to learn isn't the whole story.
-        return r["broader_availability_label"] or "No data"
+        # .get(), not [...]: a mart refresh that doesn't carry this hand-added
+        # overlay column (see tools/refresh_data.py's OVERLAY_COLUMNS) must
+        # degrade to the honest "No data" message, never crash the build.
+        return r.get("broader_availability_label") or "No data"
     return {"Jan-Dec":"Year-round",
             "special orders only":"Special order only"}.get(w, w)
 
@@ -596,7 +599,7 @@ def window_label(r):
 
 def season_sentence(r):
     if not r["window"] or r["window"] == "NOT IN 2010 MATRIX":
-        if r["broader_availability_note"]:
+        if r.get("broader_availability_note"):
             # Added 2026-11-24: a broader (California or national) source,
             # found when the Fresno-specific 2010 survey didn't cover this
             # crop. Carries its own full caveat and citation already

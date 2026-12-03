@@ -13,7 +13,7 @@ After refreshing, rebuild and commit data/ with the output — the price
 freshness gate in build.py (MAX_PRICE_AGE_DAYS) reads the report date out of
 the copy in data/, so a stale copy fails the build rather than shipping.
 """
-import datetime, filecmp, glob, io, os, shutil, sys
+import csv, datetime, glob, io, os, shutil, sys
 
 MARTS = "/home/adrian/data-engineering/marts"
 DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
@@ -33,6 +33,20 @@ FILES = {
     "price_per_acre_chart.csv": "fresno_price_per_acre_chart_*.csv",
 }
 
+# 🔴 Columns this repo adds BY HAND on top of the mart, keyed by `crop`, that
+# a plain file copy must not silently discard. Regression, 2026-12-03: a
+# routine refresh (the 2026-12-02 mart) wiped 11 crops' worth of hand-
+# researched broader-availability data (commits ae1d27a, 2fb0fdd) because this
+# script did a blind `shutil.copyfile` — the mart itself has never carried
+# these two columns and never will; they're this repo's own research, not
+# upstream data. Any destination listed here is merged, not copied: the
+# newest mart's rows win for every column the mart owns, and these specific
+# columns are carried forward from the existing repo copy when the new mart
+# row doesn't already have them.
+OVERLAY_COLUMNS = {
+    "crop_catalogue_v2.csv": ("broader_availability_note", "broader_availability_label"),
+}
+
 
 def newest(pattern):
     """The most recent mart matching pattern, by the DATE IN THE FILENAME.
@@ -43,6 +57,38 @@ def newest(pattern):
     """
     hits = sorted(glob.glob(os.path.join(MARTS, pattern)))
     return hits[-1] if hits else None
+
+
+def _merged_text(src, dst, columns):
+    """The text that `dst` should hold: `src`'s rows, with `columns` carried
+    forward from the existing `dst` (by `crop`) wherever the mart doesn't
+    already supply them. Pure function of (src, dst) — never writes."""
+    with io.open(src, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        fields, rows = reader.fieldnames, list(reader)
+
+    overlay = {}
+    if os.path.exists(dst):
+        with io.open(dst, newline="", encoding="utf-8") as f:
+            old = csv.DictReader(f)
+            if old.fieldnames and all(c in old.fieldnames for c in columns):
+                for row in old:
+                    if any(row.get(c) for c in columns):
+                        overlay[row["crop"]] = {c: row[c] for c in columns}
+
+    out_fields = list(fields) + [c for c in columns if c not in fields]
+    for row in rows:
+        carried = overlay.get(row["crop"], {})
+        for c in columns:
+            row.setdefault(c, "")
+            if not row[c]:
+                row[c] = carried.get(c, "")
+
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=out_fields, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return buf.getvalue()
 
 
 def _write_provenance(prov):
@@ -65,7 +111,22 @@ def main(check=False):
             sys.exit(f"no mart matches {pattern} in {MARTS}")
         dst = os.path.join(DATA, dest_name)
         prov.append(f"{dest_name}  <-  {os.path.basename(src)}")
-        same = os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False)
+        columns = OVERLAY_COLUMNS.get(dest_name)
+
+        if columns:
+            new_text = _merged_text(src, dst, columns)
+            old_text = io.open(dst, encoding="utf-8").read() if os.path.exists(dst) else None
+            same = old_text == new_text
+            if same:
+                continue
+            stale.append(dest_name)
+            if not check:
+                with io.open(dst, "w", encoding="utf-8") as fh:
+                    fh.write(new_text)
+                copied.append(f"{dest_name}  <-  {os.path.basename(src)}")
+            continue
+
+        same = os.path.exists(dst) and open(src, "rb").read() == open(dst, "rb").read()
         if same:
             continue
         stale.append(dest_name)
