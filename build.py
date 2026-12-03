@@ -87,15 +87,13 @@ SITE_URL = "https://ainatotable.com"
 # footer contact; this is only the buyer/grower/third-role intake's address.
 CAPTURE_EMAIL = "acuevas@ainatotable.com"
 
-# 🔴 Phase 1.4 build detail, 2026-12-03: both left blank until Adrian signs up
-# at formspree.io and web3forms.com with CAPTURE_EMAIL and pastes the real
-# values in. Both are meant to be public in client-side code (that's how each
-# service works) -- nothing secret is being withheld by leaving them blank, the
-# accounts just don't exist yet. Until filled in, registration_form() silently
-# skips both POSTs and falls back to the mailto it always had -- the form stays
-# fully working either way, it just doesn't yet also log to either service.
-FORMSPREE_FORM_ID = ""      # the part after /f/ in your Formspree form's endpoint
-WEB3FORMS_ACCESS_KEY = ""   # from your Web3Forms dashboard
+# 🔴 Phase 1.4 build detail, filled in 2026-12-03 once Adrian confirmed both
+# accounts (CAPTURE_EMAIL on each). Both are meant to be public in client-side
+# code -- Formspree's and Web3Forms' own dashboards say so -- so committing
+# them here is not a secrets leak. "Buyers Growers Capture" is the form name
+# on both services, sending to CAPTURE_EMAIL.
+FORMSPREE_FORM_ID = "xgaywyzz"
+WEB3FORMS_ACCESS_KEY = "49ff7549-0690-4b76-9b62-72e5d33d8788"
 
 def registration_form(role):
     """The MVP's actual job, built 2026-11-11 — Content Architecture v3's
