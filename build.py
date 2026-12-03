@@ -923,16 +923,16 @@ def home_page():
      table.</p>
   <fieldset class="hero-tabs">
     <legend class="visually-hidden">Choose where to start</legend>
-    <input type="radio" name="hero-start" id="hs-crop" checked>
-    <label for="hs-crop">A crop, by name</label>
-    <input type="radio" name="hero-start" id="hs-buyer">
+    <input type="radio" name="hero-start" id="hs-crop">
+    <label for="hs-crop">Something worth one more step</label>
+    <input type="radio" name="hero-start" id="hs-buyer" checked>
     <label for="hs-buyer">A direct line to a grower</label>
     <input type="radio" name="hero-start" id="hs-grower">
     <label for="hs-grower">Something you already grow</label>
     <div class="tab-panel panel-crop">
-      <p>Look up a crop instead of a grade &mdash; its season, its scale in growers rather than
-         acres, and how Fresno County&rsquo;s own reports actually treat it.</p>
-      <a class="btn" href="buyers.html">A crop, by name and not by grade &rarr;</a>
+      <p>Sold raw, some of what grows here is worth less than it would be processed, packed, or
+         built into a product first. If that is what you are exploring, say so before anything else.</p>
+      <a class="btn" href="add-value.html">Say what you have in mind &rarr;</a>
     </div>
     <div class="tab-panel panel-buyer">
       <p>Source for a kitchen directly from the person who grew it, with the terms settled
@@ -1668,7 +1668,7 @@ def buyers_page():
     body = f"""<section class="band"><div class="wrap stack">
   <div class="media-row">
     <div class="stack">
-      <p class="eyebrow">For Buyers</p>
+      <p class="eyebrow">A specification, not a grade</p>
       <h1>A grade decides a category. A variety and a week decide what arrives.</h1>
       <p class="src"><a href="#next-step">Jump to what gets published next &darr;</a></p>
       <p>A grade is the floor. It says nothing about which variety, or how many days ago the thing was
@@ -1808,7 +1808,7 @@ def growers_page():
     body = f"""<section class="band"><div class="wrap stack">
   <div class="media-row">
     <div class="stack">
-      <p class="eyebrow">For Growers</p>
+      <p class="eyebrow">Qualified ground, settled terms</p>
       <h1>Ground that is earning nothing is still ground.</h1>
       <p class="src"><a href="#next-step">Jump to what gets published next &darr;</a></p>
       <p class="src">And the crops this county measures only in aggregate (the specialty line, not
