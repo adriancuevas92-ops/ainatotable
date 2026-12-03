@@ -80,12 +80,31 @@ SITE_CSS_HASH = _css_hash("site.css")
 EMAIL = "hello@ainatotable.com"
 SITE_URL = "https://ainatotable.com"
 
+# 🔴 registration_form()'s own target, decided separately from EMAIL above.
+# Gate A, 2026-12-03 (Charter - Buyers and Growers Rebuild §3, decision 3):
+# "Both Formspree and Web3Forms, routed to a new address, acuevas@ainatotable.com
+# ... decided once, applied consistently." EMAIL stays hello@ for the site-wide
+# footer contact; this is only the buyer/grower/third-role intake's address.
+CAPTURE_EMAIL = "acuevas@ainatotable.com"
+
+# 🔴 Phase 1.4 build detail, 2026-12-03: both left blank until Adrian signs up
+# at formspree.io and web3forms.com with CAPTURE_EMAIL and pastes the real
+# values in. Both are meant to be public in client-side code (that's how each
+# service works) -- nothing secret is being withheld by leaving them blank, the
+# accounts just don't exist yet. Until filled in, registration_form() silently
+# skips both POSTs and falls back to the mailto it always had -- the form stays
+# fully working either way, it just doesn't yet also log to either service.
+FORMSPREE_FORM_ID = ""      # the part after /f/ in your Formspree form's endpoint
+WEB3FORMS_ACCESS_KEY = ""   # from your Web3Forms dashboard
+
 def registration_form(role):
     """The MVP's actual job, built 2026-11-11 — Content Architecture v3's
     audit found that every page on the site persuades, proves, or
     describes, and none of them signs anyone up or ascertains what they're
     sourcing or selling. This is the fix, on both For Buyers and For
-    Growers: role is "buyer" or "grower".
+    Growers: role is "buyer" or "grower". Extended 2026-12-03 to a third,
+    minimal role for the value-add intake — anything else passed as role
+    gets the generic "interested in" framing and no extra_fields.
 
     ⭐ Reframed 2026-11-20, after the round-two panel traced the site's
     remaining pitch-shaped structure to this form's own "Register as a
@@ -137,14 +156,26 @@ def registration_form(role):
                       f'({len(items)})</legend><div class="ing-grid">{boxes}'
                       f'</div></fieldset>')
 
+    # 🔴 Extended 2026-12-03 (Phase 1.4) to a third role, "value_add" — the
+    # new intake role named in the Charter - Buyers and Growers Rebuild §2.
+    # It reuses this same function rather than a second one, per §2's "the
+    # capture-mechanism decision for whichever pages this touches, decided
+    # once, applied consistently." It gets no extra_fields at all: those
+    # (parcel/acres/land/contract) are grower-specific, and Item Z's own
+    # intake questions are explicitly out of this charter's scope (§2, Out)
+    # — this stays a doorway, not that intake.
     is_buyer = role == "buyer"
-    verb = "sourcing" if is_buyer else "selling"
-    noun = "buyer" if is_buyer else "grower"
-    org_label = "Business or market name" if is_buyer else "Farm or operation name"
+    is_grower = role == "grower"
+    if is_buyer:
+        verb, noun, org_label = "sourcing", "buyer", "Business or market name"
+    elif is_grower:
+        verb, noun, org_label = "selling", "grower", "Farm or operation name"
+    else:
+        verb, noun, org_label = "interested in", "inquiry", "Business or operation name"
 
     extra_fields = ""
     extra_js_collect = ""
-    if not is_buyer:
+    if is_grower:
         extra_fields = """
   <label>Parcel number or nearest cross-streets<input type="text" name="parcel"></label>
   <label>Roughly how many acres are sitting idle<input type="text" name="acres"></label>
@@ -171,7 +202,7 @@ def registration_form(role):
     <textarea name="notes" rows="3"></textarea></label>
   <button type="submit" class="btn">Email us what you&rsquo;re {verb} &rarr;</button>
   <div class="note" id="register-{role}-fallback" style="display:none">
-    <p><strong>If your email program did not open, copy this and send it to {EMAIL}.</strong></p>
+    <p><strong>If your email program did not open, copy this and send it to {CAPTURE_EMAIL}.</strong></p>
     <textarea id="register-{role}-text" rows="8" readonly></textarea>
   </div>
 </form>
@@ -192,9 +223,29 @@ def registration_form(role):
     if(fd.get('notes')) {{ lines.push(''); lines.push('Notes: '+fd.get('notes')); }}
     var body=lines.join('\\n');
     var subject='ʻĀina to Table ({noun}): '+(fd.get('name')||'');
+
+    // Fire-and-forget to both backends -- neither blocks the mailto fallback
+    // below, and both are silently skipped until Adrian fills in the two
+    // constants above. Failure of either (network, ad blocker, not yet
+    // configured) is swallowed; the mailto path is the one that must not fail.
+    var formspreeId='{FORMSPREE_FORM_ID}';
+    var web3formsKey='{WEB3FORMS_ACCESS_KEY}';
+    if(formspreeId){{
+      fetch('https://formspree.io/f/'+formspreeId,{{method:'POST',
+        headers:{{'Content-Type':'application/json','Accept':'application/json'}},
+        body:JSON.stringify({{name:fd.get('name')||'',email:fd.get('email')||'',
+          subject:subject,message:body}})}}).catch(function(){{}});
+    }}
+    if(web3formsKey){{
+      fetch('https://api.web3forms.com/submit',{{method:'POST',
+        headers:{{'Content-Type':'application/json','Accept':'application/json'}},
+        body:JSON.stringify({{access_key:web3formsKey,name:fd.get('name')||'',
+          email:fd.get('email')||'',subject:subject,message:body}})}}).catch(function(){{}});
+    }}
+
     document.getElementById('register-{role}-text').value=body;
     document.getElementById('register-{role}-fallback').style.display='flex';
-    window.location.href='mailto:{EMAIL}?subject='+encodeURIComponent(subject)
+    window.location.href='mailto:{CAPTURE_EMAIL}?subject='+encodeURIComponent(subject)
                          +'&body='+encodeURIComponent(body);
   }});
 }})();
@@ -1886,6 +1937,38 @@ def growers_page():
     return page("For Growers · ʻĀina to Table", body, current="growers.html",
                 desc="For anyone holding ground that is earning nothing: the thresholds, the gaps, and the two questions qualifying actually asks.")
 
+def add_value_page():
+    """Phase 1.3/1.4, Charter - Buyers and Growers Rebuild, built 2026-12-03.
+    The third intake role Gate A named: someone who wants to add a value
+    step to a crop before it goes to market (processing, packing, a
+    product built on it) rather than sourcing it raw or growing it.
+
+    A stub, per Gate A decision 2 — and a deliberately thin one, per
+    decision 1 (Option C): no separately named voice, no claim this
+    network does the processing or packing itself, just a doorway that
+    routes an inquiry to the existing contact channel. Everything Item Z
+    actually offers — the regulatory content, proof of capability, the
+    branded-product page — is that charter's own scope, not this one's;
+    building it here would be exactly the "good artefact, wrong order"
+    failure this charter's §0 names."""
+    body = f"""<section class="band"><div class="wrap stack">
+  <p class="eyebrow">A third way in</p>
+  <h1>Some of what grows here is worth more with one more step done to it.</h1>
+  <p>Sold raw, a crop is worth whatever the market pays for the raw crop. Processed, packed, or built
+     into a product first, the same crop can be worth more — and someone has to actually do that
+     step. If that is what you are exploring, this is where to say so.</p>
+  <p class="src">This page is not an offer of processing or packing capacity, and nothing here commits
+     either side to anything. It is one inquiry, read by a person.</p>
+
+  <h3 id="next-step" style="margin-top:12px">Say what you have in mind</h3>
+  {registration_form("value_add")}
+
+  <h3 style="margin-top:12px">Getting in touch</h3>
+  <p>{CAPTURE_EMAIL}. That address reaches a person, not a form.</p>
+</div></section>"""
+    return page("ʻĀina to Table", body, current="add-value.html",
+                desc="For anyone looking to add a processing, packing, or product step to a crop before it reaches market.")
+
 # ── How it works — RETIRED 2026-11-20 ─────────────────────────────────────────
 # Built in PR #18 the same day the "reference, not a pitch" posture was first
 # named internally, but before the audit that operationalized it existed. The
@@ -2456,7 +2539,8 @@ def main():
     pages = {"index.html": home_page(),
              "inspect.html": inspect_page(), "market.html": market_page(),
              "buyers.html": buyers_page(),
-             "growers.html": growers_page(), "about.html": about_page()}
+             "growers.html": growers_page(), "about.html": about_page(),
+             "add-value.html": add_value_page()}
     for r in rs:
         pages[f"crops/{slug(r['crop'])}.html"] = product_page(r)
 
