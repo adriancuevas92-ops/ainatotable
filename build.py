@@ -1288,6 +1288,14 @@ def inspect_page():
        is from 2000, the availability survey from 2010. They describe the shape of this production, not
        its current size.</p>
   </div>
+
+  <h2 style="margin-top:28px">The data behind this page</h2>
+  <p>The same files this page and Market are built from, not a separate export: <a href="data/crop_catalogue_v2.csv">crop catalogue (CSV)</a>,
+     <a href="data/culturally_significant_crops.csv">the 41 culturally-significant crops (CSV)</a>,
+     <a href="data/price_per_acre_chart.csv">county per-acre price chart (CSV)</a>,
+     <a href="data/usda_terminal_market_registry.csv">USDA terminal market registry (CSV)</a>,
+     <a href="data/usda_terminal_market_by_zip3.csv">USDA terminal market by ZIP3 (CSV)</a>,
+     <a href="data/PROVENANCE.txt">provenance (which dated source each file came from)</a>.</p>
 </div></section>"""
     return page("Inspect: the ingredients a cuisine is built around · ʻĀina to Table", body,
                 current="inspect.html",
@@ -2565,6 +2573,10 @@ def main():
         os.path.join(ROOT, "images", "icons"),
         os.path.join(DIST, "images", "icons"),
     )
+    # 2026-12-04, re-audit response: the same vendored files build.py already
+    # reads to render the catalogue, exposed as direct downloads -- no new
+    # infrastructure, same copy mechanism as images/ above.
+    shutil.copytree(DATA, os.path.join(DIST, "data"))
 
     slugs = [slug(r["crop"]) for r in rs]
     print(f"BUILD OK — {len(pages)} pages ({len(rs)} product pages), "
