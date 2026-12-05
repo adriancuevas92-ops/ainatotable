@@ -225,24 +225,36 @@ def registration_form(role):
     // Fire-and-forget to both backends -- neither blocks the mailto fallback
     // below, and both are silently skipped until Adrian fills in the two
     // constants above. Failure of either (network, ad blocker, not yet
-    // configured) is swallowed; the mailto path is the one that must not fail.
+    // configured) no longer vanishes silently -- logged to console so it's
+    // at least observable, though the mailto path + visible fallback below
+    // are still what must not fail for the visitor themselves.
     var formspreeId='{FORMSPREE_FORM_ID}';
     var web3formsKey='{WEB3FORMS_ACCESS_KEY}';
     if(formspreeId){{
       fetch('https://formspree.io/f/'+formspreeId,{{method:'POST',
         headers:{{'Content-Type':'application/json','Accept':'application/json'}},
         body:JSON.stringify({{name:fd.get('name')||'',email:fd.get('email')||'',
-          subject:subject,message:body}})}}).catch(function(){{}});
+          subject:subject,message:body}})}}).catch(function(err){{
+            console.error('Formspree submission failed', err);
+          }});
     }}
     if(web3formsKey){{
       fetch('https://api.web3forms.com/submit',{{method:'POST',
         headers:{{'Content-Type':'application/json','Accept':'application/json'}},
         body:JSON.stringify({{access_key:web3formsKey,name:fd.get('name')||'',
-          email:fd.get('email')||'',subject:subject,message:body}})}}).catch(function(){{}});
+          email:fd.get('email')||'',subject:subject,message:body}})}}).catch(function(err){{
+            console.error('Web3Forms submission failed', err);
+          }});
     }}
 
     document.getElementById('register-{role}-text').value=body;
-    document.getElementById('register-{role}-fallback').style.display='flex';
+    var fb=document.getElementById('register-{role}-fallback');
+    fb.style.display='flex';
+    // 2026-12-04, re-audit response: the fallback already covers a failed
+    // mailto, but only if the visitor actually sees it -- it can render
+    // below the fold with nothing drawing the eye there. Scrolling it into
+    // view turns "silently missed" into "visibly in front of them."
+    fb.scrollIntoView({{behavior:'smooth', block:'nearest'}});
     window.location.href='mailto:{CAPTURE_EMAIL}?subject='+encodeURIComponent(subject)
                          +'&body='+encodeURIComponent(body);
   }});
