@@ -225,24 +225,36 @@ def registration_form(role):
     // Fire-and-forget to both backends -- neither blocks the mailto fallback
     // below, and both are silently skipped until Adrian fills in the two
     // constants above. Failure of either (network, ad blocker, not yet
-    // configured) is swallowed; the mailto path is the one that must not fail.
+    // configured) no longer vanishes silently -- logged to console so it's
+    // at least observable, though the mailto path + visible fallback below
+    // are still what must not fail for the visitor themselves.
     var formspreeId='{FORMSPREE_FORM_ID}';
     var web3formsKey='{WEB3FORMS_ACCESS_KEY}';
     if(formspreeId){{
       fetch('https://formspree.io/f/'+formspreeId,{{method:'POST',
         headers:{{'Content-Type':'application/json','Accept':'application/json'}},
         body:JSON.stringify({{name:fd.get('name')||'',email:fd.get('email')||'',
-          subject:subject,message:body}})}}).catch(function(){{}});
+          subject:subject,message:body}})}}).catch(function(err){{
+            console.error('Formspree submission failed', err);
+          }});
     }}
     if(web3formsKey){{
       fetch('https://api.web3forms.com/submit',{{method:'POST',
         headers:{{'Content-Type':'application/json','Accept':'application/json'}},
         body:JSON.stringify({{access_key:web3formsKey,name:fd.get('name')||'',
-          email:fd.get('email')||'',subject:subject,message:body}})}}).catch(function(){{}});
+          email:fd.get('email')||'',subject:subject,message:body}})}}).catch(function(err){{
+            console.error('Web3Forms submission failed', err);
+          }});
     }}
 
     document.getElementById('register-{role}-text').value=body;
-    document.getElementById('register-{role}-fallback').style.display='flex';
+    var fb=document.getElementById('register-{role}-fallback');
+    fb.style.display='flex';
+    // 2026-12-04, re-audit response: the fallback already covers a failed
+    // mailto, but only if the visitor actually sees it -- it can render
+    // below the fold with nothing drawing the eye there. Scrolling it into
+    // view turns "silently missed" into "visibly in front of them."
+    fb.scrollIntoView({{behavior:'smooth', block:'nearest'}});
     window.location.href='mailto:{CAPTURE_EMAIL}?subject='+encodeURIComponent(subject)
                          +'&body='+encodeURIComponent(body);
   }});
@@ -342,6 +354,18 @@ def page(title, body, depth=0, desc=META_DESC, current=None):
     # getBoundingClientRect() synchronously on script run reveals anything
     # already on screen immediately; the observer only has to handle what
     # scrolls into view afterward.
+    #
+    # 2026-12-04, re-audit response: the observer's default threshold:.15
+    # only fires once 15% of the element is already inside the actual
+    # viewport, which a fast scroll can outrun, leaving a .blk/.card
+    # genuinely empty-grey-looking for a visible moment (reported as
+    # "empty grey panel" against Inspect's three .blk stat blocks,
+    # confirmed by rendering the page, not by re-reading the CSS --
+    # the suspected body{background:var(--panel)} leak was checked first
+    # and isn't the live cause; .band already paints white over it).
+    # rootMargin gives the observer a 300px head start below the fold so
+    # the reveal finishes before the element is actually scrolled into
+    # view, instead of racing it.
     up = "../"*depth
     def nav_item(h, l):
         # A backslash-escaped quote directly inside an f-string {} expression
@@ -431,7 +455,7 @@ def page(title, body, depth=0, desc=META_DESC, current=None):
     entries.forEach(function(e){{
       if(e.isIntersecting){{ show(e.target); io.unobserve(e.target); }}
     }});
-  }},{{threshold:.15}});
+  }},{{rootMargin:"0px 0px 300px 0px",threshold:0}});
   els.forEach(function(el){{ if(!el.classList.contains('in-view')) io.observe(el); }});
 }})();
 </script>
@@ -863,6 +887,8 @@ def home_page():
   <div class="hero-intro">
     <div class="stack">
       <h1>Some things are worth looking for.</h1>
+      <p class="src">Compiled by Adrian Cuevas &mdash; independent research,
+         <a href="https://secondgrowthresearch.org">secondgrowthresearch.org</a>.</p>
       <p>A grade tells you a category. It doesn&rsquo;t tell you who grew it, when it was picked, or
          why it tastes like something instead of nothing.</p>
       <div class="note">
@@ -1199,11 +1225,16 @@ def inspect_page():
     body = f"""<section class="band wide"><div class="wrap wide stack">
   <p class="eyebrow">Inspect</p>
   <h1>The ingredients a cuisine is built around</h1>
+  <p class="src">Compiled by Adrian Cuevas &mdash; independent research,
+     <a href="https://secondgrowthresearch.org">secondgrowthresearch.org</a>.</p>
   <p>Forty-one crops, chosen because a dish identifies them, not because a market report already
      prices them. Some of them this county prices openly. Some it only measures inside an
      aggregate. Some it does not measure at all. <strong>Finding out which is the actual research
      this page reports</strong> &mdash; the same method, run in public, that the rest of this
      catalogue was built on.</p>
+  <p class="src"><a href="index.html">Home</a> argues that a recipe survives only as long as
+     someone keeps growing what it calls for. This is where that argument turns from something said
+     once into something checked crop by crop.</p>
   <p class="src">Elderberry and Native oak, both tied to foodways of living, federally-recognized
      nations (Chukchansi Yokuts, Tule River Indian Tribe), are held out of this set pending
      consultation &mdash; not researched here, and not assumed clear.</p>
@@ -1259,9 +1290,10 @@ def inspect_page():
      which the county reports on their own lines, and we do not extend them to those crops.</p>
 
   <h2 style="margin-top:28px">Beyond these 41, the county prices {S["commodity"]} more crops openly</h2>
-  <p>The table below is the broader catalogue this thesis section draws its method from &mdash;
-     commodity crops the county already reports on their own lines, not the culturally-significant
-     set above.</p>
+  <p>Does the same method hold up on crops the county already reports on its own lines, not just
+     the 41 above where it had to be pulled out of an aggregate? The table below is where that gets
+     tested &mdash; the broader catalogue this page's method was built on, not the
+     culturally-significant set above.</p>
 
   {price_section()}
 
@@ -1298,7 +1330,15 @@ def inspect_page():
        not assumed.</p>
     <p><strong>No causal story.</strong> We do not know whether the acreage decline is a supply story or
        a demand story. A premium argues against demand collapse. It does not prove a supply
-       constraint.</p>
+       constraint. One documented regional supply pressure is worth naming directly, not folded
+       into that uncertainty: under the Sustainable Groundwater Management Act (SGMA), the Public
+       Policy Institute of California estimates at least 500,000 acres of irrigated land in the San
+       Joaquin Valley&rsquo;s San Joaquin River and Tulare Lake groundwater regions &mdash; the
+       regions this county sits across &mdash; will need to come out of production by 2040 to end
+       groundwater overdraft (Cole, Hanak, Escriva-Bou, Medell&iacute;n-Azuara and Peterson,
+       <em>Drought and Groundwater Sustainability in California&rsquo;s Farming Regions</em>, PPIC,
+       June 2024). Whether this specific line&rsquo;s six-year decline is SGMA-driven fallowing,
+       something else, or several things at once is not established here.</p>
     <p><strong>And 17 of the 41 crops above are not in this county&rsquo;s own per-acre chart at
        all.</strong> That is a real, stated gap, not a smoothed-over one &mdash; several of them
        (Agave, Saffron) carry real but unfavorable or disputed demand evidence instead of a price,
@@ -1320,6 +1360,14 @@ def inspect_page():
      USDA National Agricultural Statistics Service, Pacific Regional Office (2023). <em>Crop
      Report Manual</em> (for County Agricultural Commissioners).
      <a href="https://www.cdfa.ca.gov/exec/county/documents/CountyCropReportManual.pdf">cdfa.ca.gov</a>.</p>
+
+  <h2 style="margin-top:28px">The data behind this page</h2>
+  <p>The same files this page and Market are built from, not a separate export: <a href="data/crop_catalogue_v2.csv">crop catalogue (CSV)</a>,
+     <a href="data/culturally_significant_crops.csv">the 41 culturally-significant crops (CSV)</a>,
+     <a href="data/price_per_acre_chart.csv">county per-acre price chart (CSV)</a>,
+     <a href="data/usda_terminal_market_registry.csv">USDA terminal market registry (CSV)</a>,
+     <a href="data/usda_terminal_market_by_zip3.csv">USDA terminal market by ZIP3 (CSV)</a>,
+     <a href="data/PROVENANCE.txt">provenance (which dated source each file came from)</a>.</p>
 </div></section>"""
     return page("Inspect: the ingredients a cuisine is built around · ʻĀina to Table", body,
                 current="inspect.html",
@@ -2021,6 +2069,8 @@ def about_page():
     body = """<section class="band"><div class="wrap stack">
   <p class="eyebrow">About</p>
   <h1>What ʻĀina to Table is</h1>
+  <p class="src">Compiled by Adrian Cuevas &mdash; independent research,
+     <a href="https://secondgrowthresearch.org">secondgrowthresearch.org</a>.</p>
   <p><strong>A network built so that an ingredient you can trace to the ground it came out of is the
      ordinary thing to buy rather than the exceptional one.</strong> ʻĀina to Table operates in the
      Fresno region, is separate from any one grower, and is named separately from any farm.</p>
@@ -2030,6 +2080,10 @@ def about_page():
      language, so the grower and the buyer deal directly with one another.</strong></p>
   <p>The catalogue, the market conditions and the compliance reading are
      free and complete on their own, whether or not anyone ever becomes a member.</p>
+  <p class="src"><a href="index.html">Home</a> argues a recipe survives only as long as someone keeps
+     growing what it calls for. Qualifying land, publishing what&rsquo;s known about a crop, and
+     settling terms directly between grower and buyer are that argument put into practice, not a
+     separate one.</p>
 
   <h3 style="margin-top:12px">Two ideas this is built on</h3>
   <div class="cards">
@@ -2597,6 +2651,10 @@ def main():
         os.path.join(ROOT, "images", "icons"),
         os.path.join(DIST, "images", "icons"),
     )
+    # 2026-12-04, re-audit response: the same vendored files build.py already
+    # reads to render the catalogue, exposed as direct downloads -- no new
+    # infrastructure, same copy mechanism as images/ above.
+    shutil.copytree(DATA, os.path.join(DIST, "data"))
 
     slugs = [slug(r["crop"]) for r in rs]
     print(f"BUILD OK — {len(pages)} pages ({len(rs)} product pages), "
