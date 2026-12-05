@@ -342,6 +342,18 @@ def page(title, body, depth=0, desc=META_DESC, current=None):
     # getBoundingClientRect() synchronously on script run reveals anything
     # already on screen immediately; the observer only has to handle what
     # scrolls into view afterward.
+    #
+    # 2026-12-04, re-audit response: the observer's default threshold:.15
+    # only fires once 15% of the element is already inside the actual
+    # viewport, which a fast scroll can outrun, leaving a .blk/.card
+    # genuinely empty-grey-looking for a visible moment (reported as
+    # "empty grey panel" against Inspect's three .blk stat blocks,
+    # confirmed by rendering the page, not by re-reading the CSS --
+    # the suspected body{background:var(--panel)} leak was checked first
+    # and isn't the live cause; .band already paints white over it).
+    # rootMargin gives the observer a 300px head start below the fold so
+    # the reveal finishes before the element is actually scrolled into
+    # view, instead of racing it.
     up = "../"*depth
     def nav_item(h, l):
         # A backslash-escaped quote directly inside an f-string {} expression
@@ -431,7 +443,7 @@ def page(title, body, depth=0, desc=META_DESC, current=None):
     entries.forEach(function(e){{
       if(e.isIntersecting){{ show(e.target); io.unobserve(e.target); }}
     }});
-  }},{{threshold:.15}});
+  }},{{rootMargin:"0px 0px 300px 0px",threshold:0}});
   els.forEach(function(el){{ if(!el.classList.contains('in-view')) io.observe(el); }});
 }})();
 </script>
