@@ -1239,6 +1239,25 @@ def inspect_page():
      nations (Chukchansi Yokuts, Tule River Indian Tribe), are held out of this set pending
      consultation &mdash; not researched here, and not assumed clear.</p>
 
+  <div class="note">
+    <p><strong>Abstract.</strong> This page applies one test to Fresno County&rsquo;s own
+       agricultural data: does a crop a dish names, not a market report, carry a measurable price
+       premium and a measurable demand signal once the county&rsquo;s raw crop reports are read
+       directly rather than through its published commodity summaries? Run against 41
+       culturally-significant crops, the method surfaces one county line item &mdash; &ldquo;Oriental
+       Vegetables&rdquo; &mdash; carrying a 1.56&times;&ndash;3.12&times; premium over the county&rsquo;s
+       average vegetable acre, alongside an acreage decline nearly two and a half times faster than
+       the surrounding sector. The premium itself is not assumed pure profit: direct-marketing cost
+       research elsewhere finds these margins substantially offset by the real cost of selling
+       outside a wholesale channel (Hardesty &amp; Leff, 2010). Nor is prior California research on
+       immigrant-grower direct marketing assumed to generalize here without being checked first
+       &mdash; the closest prior study covers a different crop, a different valley sub-region, and a
+       different immigrant community (Kambara &amp; Shelley, 2002). What is not in question is the
+       data source: California&rsquo;s own crop-report methodology documents the county report as the
+       sole public record for many specialty commodities, which is exactly the gap this page&rsquo;s
+       method was built to read (USDA NASS, 2023).</p>
+  </div>
+
   {specialty_crop_section()}
 
   <h2 style="margin-top:28px">The same question, asked of the county&rsquo;s own numbers</h2>
@@ -1328,6 +1347,19 @@ def inspect_page():
        is from 2000, the availability survey from 2010. They describe the shape of this production, not
        its current size.</p>
   </div>
+
+  <h2 style="margin-top:28px">References</h2>
+  <p class="src">Hardesty, S.D. &amp; Leff, P. (2010). Determining marketing costs and returns in
+     alternative marketing channels. <em>Renewable Agriculture and Food Systems</em>, 25(1), 24&ndash;34.
+     <a href="https://doi.org/10.1017/S1742170509990196">doi.org/10.1017/S1742170509990196</a>.<br>
+     Kambara, K.M. &amp; Shelley, C.L. (2002). <em>The California Agricultural Direct Marketing
+     Study.</em> California Institute of Rural Studies, prepared under cooperative agreement with
+     the USDA Agricultural Marketing Service.
+     <a href="https://webharvest.gov/peth04/20041107232441/http:/www.ams.usda.gov/directmarketing/CIRSDMReport.pdf">USDA
+     archived copy</a>.<br>
+     USDA National Agricultural Statistics Service, Pacific Regional Office (2023). <em>Crop
+     Report Manual</em> (for County Agricultural Commissioners).
+     <a href="https://www.cdfa.ca.gov/exec/county/documents/CountyCropReportManual.pdf">cdfa.ca.gov</a>.</p>
 
   <h2 style="margin-top:28px">The data behind this page</h2>
   <p>The same files this page and Market are built from, not a separate export: <a href="data/crop_catalogue_v2.csv">crop catalogue (CSV)</a>,
