@@ -1292,7 +1292,15 @@ def inspect_page():
        not assumed.</p>
     <p><strong>No causal story.</strong> We do not know whether the acreage decline is a supply story or
        a demand story. A premium argues against demand collapse. It does not prove a supply
-       constraint.</p>
+       constraint. One documented regional supply pressure is worth naming directly, not folded
+       into that uncertainty: under the Sustainable Groundwater Management Act (SGMA), the Public
+       Policy Institute of California estimates at least 500,000 acres of irrigated land in the San
+       Joaquin Valley&rsquo;s San Joaquin River and Tulare Lake groundwater regions &mdash; the
+       regions this county sits across &mdash; will need to come out of production by 2040 to end
+       groundwater overdraft (Cole, Hanak, Escriva-Bou, Medell&iacute;n-Azuara and Peterson,
+       <em>Drought and Groundwater Sustainability in California&rsquo;s Farming Regions</em>, PPIC,
+       June 2024). Whether this specific line&rsquo;s six-year decline is SGMA-driven fallowing,
+       something else, or several things at once is not established here.</p>
     <p><strong>And 17 of the 41 crops above are not in this county&rsquo;s own per-acre chart at
        all.</strong> That is a real, stated gap, not a smoothed-over one &mdash; several of them
        (Agave, Saffron) carry real but unfavorable or disputed demand evidence instead of a price,
