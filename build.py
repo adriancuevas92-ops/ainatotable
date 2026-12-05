@@ -1252,9 +1252,10 @@ def inspect_page():
      which the county reports on their own lines, and we do not extend them to those crops.</p>
 
   <h2 style="margin-top:28px">Beyond these 41, the county prices {S["commodity"]} more crops openly</h2>
-  <p>The table below is the broader catalogue this thesis section draws its method from &mdash;
-     commodity crops the county already reports on their own lines, not the culturally-significant
-     set above.</p>
+  <p>Does the same method hold up on crops the county already reports on its own lines, not just
+     the 41 above where it had to be pulled out of an aggregate? The table below is where that gets
+     tested &mdash; the broader catalogue this page's method was built on, not the
+     culturally-significant set above.</p>
 
   {price_section()}
 
