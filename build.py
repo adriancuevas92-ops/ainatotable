@@ -875,6 +875,8 @@ def home_page():
   <div class="hero-intro">
     <div class="stack">
       <h1>Some things are worth looking for.</h1>
+      <p class="src">Compiled by Adrian Cuevas &mdash; independent research,
+         <a href="https://secondgrowthresearch.org">secondgrowthresearch.org</a>.</p>
       <p>A grade tells you a category. It doesn&rsquo;t tell you who grew it, when it was picked, or
          why it tastes like something instead of nothing.</p>
       <div class="note">
@@ -1211,6 +1213,8 @@ def inspect_page():
     body = f"""<section class="band wide"><div class="wrap wide stack">
   <p class="eyebrow">Inspect</p>
   <h1>The ingredients a cuisine is built around</h1>
+  <p class="src">Compiled by Adrian Cuevas &mdash; independent research,
+     <a href="https://secondgrowthresearch.org">secondgrowthresearch.org</a>.</p>
   <p>Forty-one crops, chosen because a dish identifies them, not because a market report already
      prices them. Some of them this county prices openly. Some it only measures inside an
      aggregate. Some it does not measure at all. <strong>Finding out which is the actual research
@@ -2021,6 +2025,8 @@ def about_page():
     body = """<section class="band"><div class="wrap stack">
   <p class="eyebrow">About</p>
   <h1>What ʻĀina to Table is</h1>
+  <p class="src">Compiled by Adrian Cuevas &mdash; independent research,
+     <a href="https://secondgrowthresearch.org">secondgrowthresearch.org</a>.</p>
   <p><strong>A network built so that an ingredient you can trace to the ground it came out of is the
      ordinary thing to buy rather than the exceptional one.</strong> ʻĀina to Table operates in the
      Fresno region, is separate from any one grower, and is named separately from any farm.</p>
