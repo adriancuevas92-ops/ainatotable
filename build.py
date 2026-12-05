@@ -342,6 +342,18 @@ def page(title, body, depth=0, desc=META_DESC, current=None):
     # getBoundingClientRect() synchronously on script run reveals anything
     # already on screen immediately; the observer only has to handle what
     # scrolls into view afterward.
+    #
+    # 2026-12-04, re-audit response: the observer's default threshold:.15
+    # only fires once 15% of the element is already inside the actual
+    # viewport, which a fast scroll can outrun, leaving a .blk/.card
+    # genuinely empty-grey-looking for a visible moment (reported as
+    # "empty grey panel" against Inspect's three .blk stat blocks,
+    # confirmed by rendering the page, not by re-reading the CSS --
+    # the suspected body{background:var(--panel)} leak was checked first
+    # and isn't the live cause; .band already paints white over it).
+    # rootMargin gives the observer a 300px head start below the fold so
+    # the reveal finishes before the element is actually scrolled into
+    # view, instead of racing it.
     up = "../"*depth
     def nav_item(h, l):
         # A backslash-escaped quote directly inside an f-string {} expression
@@ -431,7 +443,7 @@ def page(title, body, depth=0, desc=META_DESC, current=None):
     entries.forEach(function(e){{
       if(e.isIntersecting){{ show(e.target); io.unobserve(e.target); }}
     }});
-  }},{{threshold:.15}});
+  }},{{rootMargin:"0px 0px 300px 0px",threshold:0}});
   els.forEach(function(el){{ if(!el.classList.contains('in-view')) io.observe(el); }});
 }})();
 </script>
@@ -1240,9 +1252,10 @@ def inspect_page():
      which the county reports on their own lines, and we do not extend them to those crops.</p>
 
   <h2 style="margin-top:28px">Beyond these 41, the county prices {S["commodity"]} more crops openly</h2>
-  <p>The table below is the broader catalogue this thesis section draws its method from &mdash;
-     commodity crops the county already reports on their own lines, not the culturally-significant
-     set above.</p>
+  <p>Does the same method hold up on crops the county already reports on its own lines, not just
+     the 41 above where it had to be pulled out of an aggregate? The table below is where that gets
+     tested &mdash; the broader catalogue this page's method was built on, not the
+     culturally-significant set above.</p>
 
   {price_section()}
 
@@ -1296,6 +1309,14 @@ def inspect_page():
        is from 2000, the availability survey from 2010. They describe the shape of this production, not
        its current size.</p>
   </div>
+
+  <h2 style="margin-top:28px">The data behind this page</h2>
+  <p>The same files this page and Market are built from, not a separate export: <a href="data/crop_catalogue_v2.csv">crop catalogue (CSV)</a>,
+     <a href="data/culturally_significant_crops.csv">the 41 culturally-significant crops (CSV)</a>,
+     <a href="data/price_per_acre_chart.csv">county per-acre price chart (CSV)</a>,
+     <a href="data/usda_terminal_market_registry.csv">USDA terminal market registry (CSV)</a>,
+     <a href="data/usda_terminal_market_by_zip3.csv">USDA terminal market by ZIP3 (CSV)</a>,
+     <a href="data/PROVENANCE.txt">provenance (which dated source each file came from)</a>.</p>
 </div></section>"""
     return page("Inspect: the ingredients a cuisine is built around · ʻĀina to Table", body,
                 current="inspect.html",
@@ -2573,6 +2594,10 @@ def main():
         os.path.join(ROOT, "images", "icons"),
         os.path.join(DIST, "images", "icons"),
     )
+    # 2026-12-04, re-audit response: the same vendored files build.py already
+    # reads to render the catalogue, exposed as direct downloads -- no new
+    # infrastructure, same copy mechanism as images/ above.
+    shutil.copytree(DATA, os.path.join(DIST, "data"))
 
     slugs = [slug(r["crop"]) for r in rs]
     print(f"BUILD OK — {len(pages)} pages ({len(rs)} product pages), "
