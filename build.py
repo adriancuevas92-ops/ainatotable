@@ -1216,6 +1216,9 @@ def inspect_page():
      aggregate. Some it does not measure at all. <strong>Finding out which is the actual research
      this page reports</strong> &mdash; the same method, run in public, that the rest of this
      catalogue was built on.</p>
+  <p class="src"><a href="index.html">Home</a> argues that a recipe survives only as long as
+     someone keeps growing what it calls for. This is where that argument turns from something said
+     once into something checked crop by crop.</p>
   <p class="src">Elderberry and Native oak, both tied to foodways of living, federally-recognized
      nations (Chukchansi Yokuts, Tule River Indian Tribe), are held out of this set pending
      consultation &mdash; not researched here, and not assumed clear.</p>
@@ -2027,6 +2030,10 @@ def about_page():
      language, so the grower and the buyer deal directly with one another.</strong></p>
   <p>The catalogue, the market conditions and the compliance reading are
      free and complete on their own, whether or not anyone ever becomes a member.</p>
+  <p class="src"><a href="index.html">Home</a> argues a recipe survives only as long as someone keeps
+     growing what it calls for. Qualifying land, publishing what&rsquo;s known about a crop, and
+     settling terms directly between grower and buyer are that argument put into practice, not a
+     separate one.</p>
 
   <h3 style="margin-top:12px">Two ideas this is built on</h3>
   <div class="cards">
