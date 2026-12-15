@@ -618,7 +618,9 @@ def price_cell(r):
     lo, hi = float(r["la_price_low"]), float(r["la_price_high"])
     amt = f'${lo:.2f}' + (f'&ndash;${hi:.2f}' if hi != lo else "")
     pack = f'<span class="aka">{esc(r["la_pack"])}</span>' if r["la_pack"] else ""
-    return amt + pack
+    when = (f'<span class="aka">last quoted {quoted_on(last_quoted(r))}</span>'
+            if last_quoted(r) else "")
+    return amt + pack + when
 
 def origin_cell(r):
     """⭐ The argument of the whole site in one cell: grown here, priced there.
@@ -805,6 +807,9 @@ def product_page(r):
                     '(7 CFR \u00a746.43(i)). The figure excludes freight.')
         if origin:
             bits.append('Origin quoted: ' + origin + '.')
+        if last_quoted(r):
+            bits.append('Not quoted since ' + quoted_on(last_quoted(r)) + '. '
+                        'This is the last price on record.')
         blk("What Los Angeles paid", amt + amt_bar,
             esc(" ".join(bits)) + ' <strong>This is what the alternative to '
             'buying locally cost in that market on that day. It is not a local '
@@ -2286,6 +2291,23 @@ def price_report_date():
 # A price older than this is not a reference price, it is a historical note.
 MAX_PRICE_AGE_DAYS = 14
 
+def last_quoted(r):
+    """The day an OLDER quote was made, or None when the price is current.
+
+    Decided 2026-12-14 (Adrian): a crop stays in the catalogue once Los Angeles
+    has ever quoted it, with its last price and the date of that quote. A
+    seasonal crop's last price is history, not today's market, so wherever a
+    price shows, a price from before the newest report shows its date.
+    """
+    d = r.get("la_price_date")
+    if not (r.get("la_price_low") and d):
+        return None
+    d = datetime.date.fromisoformat(d)
+    return d if d < price_report_date() else None
+
+def quoted_on(d):
+    return f"{d:%B} {d.day}, {d.year}"
+
 def price_rows():
     # ⭐ Ordered by ORIGIN, not by the alphabet. Alphabetical put "Anise — Gap
     # — California" at the head of a table whose argument is that some of what
@@ -2319,6 +2341,8 @@ def price_section():
         f'<td data-label="Reported price">${float(r["la_price_low"]):.2f}'
         + (f'&ndash;${float(r["la_price_high"]):.2f}'
            if float(r["la_price_high"]) != float(r["la_price_low"]) else "")
+        + (f'<span class="aka">last quoted {quoted_on(last_quoted(r))}</span>'
+           if last_quoted(r) else "")
         + '</td>'
         f'<td data-label="Origin">{"San Joaquin Valley" if r["la_origin_sjv"] == "yes" else ("California" if r.get("la_origin_ca") == "yes" else "&mdash;")}</td></tr>'
         for r in pr)
@@ -2326,7 +2350,8 @@ def price_section():
   <h2 style="margin-top:28px">What the alternative costs</h2>
   <p>A Fresno buyer&rsquo;s real choice is not between a local grower and nothing. It is between a
      local grower and the wholesale channel. So here is what that channel charged for
-     these crops, on the day this was published.</p>
+     these crops on the newest report day. A seasonal crop the market has stopped quoting keeps its
+     last price, and the date of that quote is shown beside it.</p>
   <p class="src">Ordered by origin: what this valley grew and sent to Los Angeles first, then the
      rest of California, then everywhere else.</p>
   <div class="tbl"><table>
